@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -17,7 +18,7 @@ header{background:linear-gradient(135deg,#125844,#218568);color:white;padding:25
 .wrap{max-width:900px;margin:auto;padding:0 16px}
 h1{font-size:24px;margin:0 0 5px}header p{margin:0;color:#d8eee5;font-size:14px}
 main{padding:18px 0 40px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:15px;box-shadow:0 4px 16px #143b2a08}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 15px;position:relative}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 15px;position:relative}
 .page{display:none}.page.active{display:block}.main-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}.main-nav button{padding:12px 6px;min-height:58px;background:#eaf3ef;color:var(--green);border:2px solid transparent;font-size:14px}.main-nav button.active{background:var(--green);color:white;border-color:var(--green)}.home-note{color:var(--muted);font-size:14px;line-height:1.6}.page-title{margin:0 0 14px}
 @media(max-width:520px){.main-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.main-nav button{min-height:52px;font-size:15px}}
 .stat{background:white;border-radius:16px;padding:16px;box-shadow:0 5px 18px #123b2a12}.stat small{color:var(--muted);display:block}.stat strong{font-size:26px;display:block;margin-top:5px}.money{color:var(--green)}
@@ -33,7 +34,7 @@ button:active{transform:scale(.98)}
 .tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:13px}
 .month-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.mini{background:#f4f8f6;border-radius:12px;padding:12px}.mini small{color:var(--muted)}.mini strong{display:block;font-size:19px;margin-top:4px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
-@media(max-width:520px){.row .field{min-width:100%}.row .primary{width:100%}.entry{align-items:flex-start}.entry-right{gap:7px}.stat strong{font-size:22px}}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stats .stat:first-child{grid-column:1/-1}.row .field{min-width:100%}.row .primary{width:100%}.entry{align-items:flex-start}.entry-right{gap:7px}.stat strong{font-size:22px}}
 @media print{body{background:white}.no-print,header p,footer{display:none!important}.card,.stat{box-shadow:none;break-inside:avoid}.stats{margin-top:0}}
 </style>
 </head>
@@ -52,7 +53,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
     <h2 class="page-title">🏠 ภาพรวมวันนี้</h2>
     <section class="stats">
       <div class="stat"><small>จำนวนรายการวันนี้</small><strong id="todayCount">0 รายการ</strong></div>
-      <div class="stat"><small>รายได้วันนี้</small><strong class="money" id="todayTotal">฿0</strong></div>
+      <div class="stat"><small>รายได้วันนี้ (ค่าบริการ)</small><strong class="money" id="todayService">฿0</strong></div>
+      <div class="stat"><small>ทิปวันนี้</small><strong id="todayTip">฿0</strong></div>
     </section>
     <section class="card">
       <h2>เริ่มใช้งาน</h2>
@@ -129,7 +131,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
   <footer>ข้อมูลบันทึกอยู่ในเบราว์เซอร์ของอุปกรณ์นี้ · ควรสำรองข้อมูลเป็นระยะ</footer>
 </main>
 <script>
-const KEY='massageIncomeTracker_v1';
+const KEY='massageIncomeTracker v1';
 let entries=load();
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -144,7 +146,7 @@ function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function render(){
  const todayItems=entries.filter(x=>x.date===today());
  $('todayCount').textContent=`${todayItems.length} รายการ`;
- $('todayTotal').textContent=money(totalSum(todayItems));
+ $('todayService').textContent=money(serviceSum(todayItems));\n $('todayTip').textContent=money(tipSum(todayItems));
  const date=$('viewDate').value||today();
  const items=entries.filter(x=>x.date===date).sort((a,b)=>a.created-b.created);
  $('dailyList').innerHTML=items.length?items.map(x=>{const tip=Number(x.tip||0),total=Number(x.price||0)+tip;return `<div class="entry"><div><div class="entry-name">${safe(x.name)}</div><div class="entry-date">${x.date} · ค่าบริการ ${money(Number(x.price))} · ทิป ${money(tip)}</div></div><div class="entry-right"><span class="price">${money(total)}</span><button class="danger no-print" onclick="removeEntry('${x.id}')">ลบ</button></div></div>`}).join(''):`<div class="empty">${date===today()?'วันนี้':'วันที่เลือก'}ยังไม่มีรายการนวด<br>เพิ่มรายการด้านบนได้เลย</div>`;
