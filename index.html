@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#176b55">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="บันทึกรายได้">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>บันทึกรายได้ร้านนวด</title>
+<style>
+:root{--green:#176b55;--green2:#218568;--bg:#f3f7f5;--ink:#18332b;--muted:#6b7d76;--line:#e1eae5;--white:#fff;--red:#c24141}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#125844,#218568);color:white;padding:25px 18px 30px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}
+h1{font-size:24px;margin:0 0 5px}header p{margin:0;color:#d8eee5;font-size:14px}
+main{padding:18px 0 40px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:15px;box-shadow:0 4px 16px #143b2a08}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 15px;position:relative}
+.page{display:none}.page.active{display:block}.main-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}.main-nav button{padding:12px 6px;min-height:58px;background:#eaf3ef;color:var(--green);border:2px solid transparent;font-size:14px}.main-nav button.active{background:var(--green);color:white;border-color:var(--green)}.home-note{color:var(--muted);font-size:14px;line-height:1.6}.page-title{margin:0 0 14px}
+@media(max-width:520px){.main-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.main-nav button{min-height:52px;font-size:15px}}
+.stat{background:white;border-radius:16px;padding:16px;box-shadow:0 5px 18px #123b2a12}.stat small{color:var(--muted);display:block}.stat strong{font-size:26px;display:block;margin-top:5px}.money{color:var(--green)}
+h2{font-size:18px;margin:0 0 14px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.field{flex:1;min-width:140px}label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+input{width:100%;border:1px solid #d6e2dc;border-radius:11px;padding:12px;font:inherit;background:#fff;color:var(--ink);min-height:45px}
+button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:#eaf3ef;color:var(--green)}.danger{background:#fff0f0;color:var(--red);padding:8px 11px;font-size:13px}
+button:active{transform:scale(.98)}
+.list{display:flex;flex-direction:column;gap:9px}.entry{border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.entry-name{font-weight:650}.entry-date{font-size:12px;color:var(--muted);margin-top:3px}.entry-right{display:flex;align-items:center;gap:12px}.price{font-weight:750;white-space:nowrap}
+.empty{padding:24px 10px;text-align:center;color:var(--muted);background:#f8fbf9;border-radius:12px}
+.total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #cbdad2;padding-top:14px;margin-top:14px}.total strong{font-size:24px;color:var(--green)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:13px}
+.month-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.mini{background:#f4f8f6;border-radius:12px;padding:12px}.mini small{color:var(--muted)}.mini strong{display:block;font-size:19px;margin-top:4px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stats .stat:first-child{grid-column:1/-1}.row .field{min-width:100%}.row .primary{width:100%}.entry{align-items:flex-start}.entry-right{gap:7px}.stat strong{font-size:22px}}
+@media print{body{background:white}.no-print,header p,footer{display:none!important}.card,.stat{box-shadow:none;break-inside:avoid}.stats{margin-top:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>บันทึกรายได้ร้านนวด</h1><p>จดรายการนวด คำนวณยอดรวม และดูรายได้ย้อนหลังได้ในเครื่อง</p></div></header>
+<main class="wrap">
+  <nav class="main-nav no-print" aria-label="เมนูหลัก">
+    <button type="button" class="active" data-page="home">🏠<br>หน้าหลัก</button>
+    <button type="button" data-page="entry">➕<br>บันทึก</button>
+    <button type="button" data-page="daily">📅<br>รายวัน</button>
+    <button type="button" data-page="monthly">📊<br>รายเดือน</button>
+    <button type="button" data-page="backup">💾<br>สำรองข้อมูล</button>
+  </nav>
+
+  <div class="page active" id="page-home">
+    <h2 class="page-title">🏠 ภาพรวมวันนี้</h2>
+    <section class="stats">
+      <div class="stat"><small>จำนวนรายการวันนี้</small><strong id="todayCount">0 รายการ</strong></div>
+      <div class="stat"><small>รายได้วันนี้ (ค่าบริการ)</small><strong class="money" id="todayService">฿0</strong></div>
+      <div class="stat"><small>ทิปวันนี้</small><strong id="todayTip">฿0</strong></div>
+    </section>
+    <section class="card">
+      <h2>เริ่มใช้งาน</h2>
+      <p class="home-note">เลือกเมนูด้านบนเพื่อบันทึกรายการ ดูรายได้วันนี้หรือย้อนหลังรายเดือน ข้อมูลจะเก็บอยู่ในอุปกรณ์นี้</p>
+      <div class="tools no-print">
+        <button class="primary" type="button" onclick="showPage('entry')">➕ เพิ่มรายการนวด</button>
+        <button class="secondary" type="button" onclick="showPage('daily')">📅 ดูรายการวันนี้</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="page" id="page-entry">
+    <h2 class="page-title">➕ บันทึกรายการนวด</h2>
+  <section class="card no-print">
+    <h2>➕ เพิ่มรายการนวด</h2>
+    <form id="entryForm">
+      <div class="row">
+        <div class="field"><label for="massageName">นวดอะไร / รายละเอียด</label><input id="massageName" placeholder="เช่น นวดไทย 1 ชั่วโมง" maxlength="70" required></div>
+        <div class="field" style="max-width:160px"><label for="massagePrice">ค่าบริการ (บาท)</label><input id="massagePrice" type="number" min="0" step="1" inputmode="decimal" placeholder="เช่น 300" required></div>
+        <div class="field" style="max-width:150px"><label for="massageTip">ทิป (บาท) ไม่บังคับ</label><input id="massageTip" type="number" min="0" step="1" inputmode="decimal" placeholder="0" value="0"></div>
+        <div class="field" style="max-width:190px"><label for="entryDate">วันที่รับเงิน</label><input id="entryDate" type="date" required></div>
+        <button class="primary" type="submit">เพิ่มรายการ</button>
+      </div>
+    </form>
+  </section>
+
+  </div>
+
+  <div class="page" id="page-daily">
+  <section class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 style="margin:0">📋 รายการประจำวัน</h2>
+      <div class="field no-print" style="max-width:180px"><label for="viewDate">เลือกวันที่</label><input id="viewDate" type="date"></div>
+    </div>
+    <div id="dailyList" class="list" style="margin-top:14px"></div>
+    <div class="month-summary">
+      <div class="mini"><small>ค่าบริการ</small><strong id="selectedService">฿0</strong></div>
+      <div class="mini"><small>ทิป</small><strong id="selectedTip">฿0</strong></div>
+      <div class="mini"><small>รวมทั้งหมด</small><strong class="money" id="selectedTotal">฿0</strong></div>
+    </div>
+  </section>
+
+  </div>
+
+  <div class="page" id="page-monthly">
+  <section class="card">
+    <h2>📊 สรุปรายได้รายเดือน</h2>
+    <div class="row no-print">
+      <div class="field" style="max-width:220px"><label for="monthPick">เลือกเดือน</label><input id="monthPick" type="month"></div>
+      <div class="tools"><button class="secondary" id="exportBtn" type="button">ส่งออก CSV</button><button class="secondary" id="printBtn" type="button">พิมพ์สรุป</button></div>
+    </div>
+    <div class="month-summary">
+      <div class="mini"><small>จำนวนรายการ</small><strong id="monthCount">0 รายการ</strong></div>
+      <div class="mini"><small>ค่าบริการ</small><strong id="monthService">฿0</strong></div>
+      <div class="mini"><small>ทิป</small><strong id="monthTip">฿0</strong></div>
+      <div class="mini" style="grid-column:1/-1"><small>รวมทั้งหมด</small><strong class="money" id="monthTotal">฿0</strong></div>
+    </div>
+    <div id="monthDays" class="list" style="margin-top:14px"></div>
+  </section>
+  </div>
+
+  <div class="page" id="page-backup">
+  <section class="card" id="backupPanel">
+    <h2>💾 สำรองและกู้คืนข้อมูล</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:-5px">บันทึกข้อมูลทั้งหมดเป็นไฟล์ JSON เพื่อเก็บไว้หรือย้ายไปมือถือเครื่องใหม่</p>
+    <div class="tools no-print">
+      <button class="primary" id="backupBtn" type="button">ดาวน์โหลดไฟล์สำรองข้อมูล</button>
+      <button class="secondary" id="restoreBtn" type="button">กู้คืนจากไฟล์</button>
+      <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p style="font-size:12px;color:var(--muted)">การกู้คืนจะแทนที่ข้อมูลในเครื่องนี้ด้วยข้อมูลในไฟล์ที่เลือก ควรสำรองข้อมูลปัจจุบันก่อน</p>
+  </section>
+  </div>
+  <footer>ข้อมูลบันทึกอยู่ในเบราว์เซอร์ของอุปกรณ์นี้ · ควรสำรองข้อมูลเป็นระยะ</footer>
+</main>
+<script>
+const KEY='massageIncomeTracker_v1';
+let entries=load();
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const monthNow=()=>today().slice(0,7);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function money(n){return new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB',maximumFractionDigits:2}).format(n)}
+function serviceSum(items){return items.reduce((s,x)=>s+Number(x.price||0),0)}
+function tipSum(items){return items.reduce((s,x)=>s+Number(x.tip||0),0)}
+function totalSum(items){return serviceSum(items)+tipSum(items)}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const todayItems=entries.filter(x=>x.date===today());
+ $('todayCount').textContent=`${todayItems.length} รายการ`;
+ $('todayService').textContent=money(serviceSum(todayItems));
+ $('todayTip').textContent=money(tipSum(todayItems));
+ const date=$('viewDate').value||today();
+ const items=entries.filter(x=>x.date===date).sort((a,b)=>a.created-b.created);
+ $('dailyList').innerHTML=items.length?items.map(x=>{const tip=Number(x.tip||0),total=Number(x.price||0)+tip;return `<div class="entry"><div><div class="entry-name">${safe(x.name)}</div><div class="entry-date">${x.date} · ค่าบริการ ${money(Number(x.price))} · ทิป ${money(tip)}</div></div><div class="entry-right"><span class="price">${money(total)}</span><button class="danger no-print" onclick="removeEntry('${x.id}')">ลบ</button></div></div>`}).join(''):`<div class="empty">${date===today()?'วันนี้':'วันที่เลือก'}ยังไม่มีรายการนวด<br>เพิ่มรายการด้านบนได้เลย</div>`;
+ $('selectedService').textContent=money(serviceSum(items));
+ $('selectedTip').textContent=money(tipSum(items));
+ $('selectedTotal').textContent=money(totalSum(items));
+ const m=$('monthPick').value||monthNow();
+ const mi=entries.filter(x=>x.date.startsWith(m));
+ $('monthCount').textContent=`${mi.length} รายการ`;
+ $('monthService').textContent=money(serviceSum(mi));
+ $('monthTip').textContent=money(tipSum(mi));
+ $('monthTotal').textContent=money(totalSum(mi));
+ const byDay={};mi.forEach(x=>{if(!byDay[x.date])byDay[x.date]={service:0,tip:0};byDay[x.date].service+=Number(x.price||0);byDay[x.date].tip+=Number(x.tip||0)});
+ const days=Object.entries(byDay).sort((a,b)=>b[0].localeCompare(a[0]));
+ $('monthDays').innerHTML=days.length?days.map(([d,v])=>`<button type="button" class="entry" style="width:100%;text-align:left;background:white;color:var(--ink)" onclick="openDay('${d}')"><span>${d}<small style="display:block;color:var(--muted)">ค่าบริการ ${money(v.service)} · ทิป ${money(v.tip)}</small></span><strong class="price">${money(v.service+v.tip)}　›</strong></button>`).join(''):'<div class="empty">ยังไม่มีรายได้ในเดือนนี้</div>';
+}
+function openDay(date){$('viewDate').value=date;render();showPage('daily');window.scrollTo({top:0,behavior:'smooth'});}
+const pageNames=['home','entry','daily','monthly','backup'];
+function showPage(name){
+ if(!pageNames.includes(name))return;
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+ document.querySelectorAll('.main-nav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ if(name==='daily'&&!$('viewDate').value)$('viewDate').value=today();
+ if(name==='entry'&&!$('entryDate').value)$('entryDate').value=today();
+ render();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.main-nav [data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function removeEntry(id){const x=entries.find(e=>e.id===id);if(!x)return;if(confirm(`ลบรายการ "${x.name}" ราคา ${money(Number(x.price))} ใช่ไหม?`)){entries=entries.filter(e=>e.id!==id);save();render()}}
+$('entryForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('massageName').value.trim(),price=Number($('massagePrice').value),tip=Number($('massageTip').value||0),date=$('entryDate').value;
+ if(!name||!date||!Number.isFinite(price)||price<0||!Number.isFinite(tip)||tip<0){alert('กรุณากรอกชื่อรายการ ค่าบริการ ทิป และวันที่ให้ถูกต้อง (ทิปใส่ 0 ได้)');return}
+ entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,price,tip,date,created:Date.now()});
+ save();$('massageName').value='';$('massagePrice').value='';$('massageTip').value='0';$('viewDate').value=date;showPage('daily');$('massageName').focus();
+});
+$('viewDate').addEventListener('change',render);$('monthPick').addEventListener('change',render);
+$('exportBtn').addEventListener('click',()=>{
+ const m=$('monthPick').value||monthNow(),rows=[['วันที่','รายการนวด','ค่าบริการ (บาท)','ทิป (บาท)','รวม (บาท)'],...entries.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.name,Number(x.price||0),Number(x.tip||0),Number(x.price||0)+Number(x.tip||0)])];
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`รายได้ร้านนวด-${m}.csv`;a.click();URL.revokeObjectURL(url);
+});
+$('backupBtn').addEventListener('click',()=>{
+ const payload={app:'massage-income',version:1,exportedAt:new Date().toISOString(),entries};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=`สำรองรายได้ร้านนวด-${today()}.json`;a.click();URL.revokeObjectURL(url);
+});
+$('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>10*1024*1024){alert('ไฟล์มีขนาดใหญ่เกิน 10 MB');return;}
+  const data=JSON.parse(await file.text());
+  const incoming=Array.isArray(data)?data:data.entries;
+  const validDate=value=>{
+   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+   const [year,month,day]=value.split('-').map(Number);
+   const d=new Date(year,month-1,day);
+   return d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day;
+  };
+  const valid=Array.isArray(incoming)&&incoming.every(x=>{
+   if(!x||typeof x!=='object'||typeof x.name!=='string'||!x.name.trim()||!validDate(x.date))return false;
+   const price=Number(x.price),tip=Number(x.tip??0);
+   return Number.isFinite(price)&&price>=0&&Number.isFinite(tip)&&tip>=0;
+  });
+  if(!valid){alert('ไฟล์สำรองไม่ถูกต้อง: ต้องมีชื่อรายการ วันที่จริง และจำนวนเงินที่เป็นศูนย์หรือมากกว่า');return;}
+  if(!confirm(`พบ ${incoming.length} รายการ\nการกู้คืนจะแทนที่ข้อมูลปัจจุบันในเครื่องนี้\nต้องการดำเนินการหรือไม่?`))return;
+  entries=incoming.map(x=>({...x,id:typeof x.id==='string'&&x.id?x.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),price:Number(x.price),tip:Number(x.tip??0),created:Number.isFinite(Number(x.created))?Number(x.created):Date.now()}));
+  save();render();alert('กู้คืนข้อมูลเรียบร้อยแล้ว');
+ }catch(err){alert('อ่านไฟล์ไม่สำเร็จ กรุณาเลือกไฟล์สำรอง JSON ที่ถูกต้อง')}
+ finally{e.target.value=''}
+});
+$('printBtn').addEventListener('click',()=>window.print());
+$('entryDate').value=today();$('viewDate').value=today();$('monthPick').value=monthNow();render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => console.log('SW:', err));
+  });
+}
+</script>
+</body>
+</html>
