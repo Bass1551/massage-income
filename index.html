@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e83e91">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="บันทึกรายได้">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>บันทึกรายได้ร้านนวด</title>
+<style>
+:root{--pink:#e83e91;--pink2:#f36caf;--pale:#fff0f7;--purple:#6429a6;--bg:#fff8fc;--ink:#24172d;--muted:#806f80;--line:#f0dce8;--white:#fff;--green:#159b5b;--orange:#ed850e;--red:#c24141}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff1f8 0,#fffafd 360px,#fff 100%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:92px}
+header{background:linear-gradient(120deg,#ffe2f0,#f8c6e2);color:var(--ink);padding:22px 18px 20px;border-bottom:1px solid #f4d3e5}
+.wrap{max-width:900px;margin:auto;padding:0 16px}header .wrap{display:flex;align-items:center;gap:14px}header .brand-icon{font-size:43px;color:var(--pink)}h1{font-size:clamp(21px,4vw,29px);margin:0 0 3px;font-weight:850}header p{margin:0;color:#a72c70;font-size:14px;font-weight:600}
+main{padding:18px 0 28px}.card{background:white;border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:15px;box-shadow:0 5px 20px #7b31500c}
+.page{display:none}.page.active{display:block}.page-title{margin:0 0 14px;font-size:20px}.home-hero{background:linear-gradient(115deg,#ef4c9c,#d83eaa 65%,#ef78b5);color:white;border-radius:25px;padding:22px 22px;margin-bottom:15px;box-shadow:0 10px 25px #e8499828}.hero-label{font-size:20px;font-weight:750}.hero-count{font-size:48px;line-height:1.12;font-weight:900;margin-top:2px}.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}.income-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 15px;text-align:center;min-width:0}.income-card .label{font-size:16px;font-weight:700}.income-card .amount{font-size:clamp(27px,6vw,42px);font-weight:900;white-space:nowrap;margin-top:5px}.service-color{color:var(--green)}.tip-color{color:var(--orange)}.grand-total{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px;border-radius:18px;background:linear-gradient(100deg,#ffe2f0,#f0ddff);font-size:18px;font-weight:800;margin-bottom:22px}.grand-total strong{font-size:clamp(26px,5vw,40px);color:var(--purple);white-space:nowrap}.section-heading{font-size:19px;font-weight:850;margin:18px 0 10px}.month-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}.mini{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}.mini small{color:var(--muted);font-size:12px}.mini strong{display:block;font-size:clamp(16px,3.5vw,23px);margin-top:5px;overflow-wrap:anywhere}.mini:nth-child(1) strong{color:var(--green)}.mini:nth-child(2) strong{color:var(--orange)}.mini:nth-child(3) strong{color:var(--purple)}
+h2{font-size:18px;margin:0 0 14px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:140px}label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}input{width:100%;border:1px solid #e8d5e1;border-radius:12px;padding:12px;font:inherit;background:#fff;color:var(--ink);min-height:48px}
+button{border:0;border-radius:13px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}.primary{background:var(--pink);color:white}.secondary{background:#fce6f1;color:#a32969}.danger{background:#fff0f0;color:var(--red);padding:8px 11px;font-size:13px;min-height:38px}.edit-btn{background:#f1e8ff;color:var(--purple);padding:8px 11px;font-size:13px;min-height:38px}button:active{transform:scale(.98)}
+.list{display:flex;flex-direction:column;gap:9px}.entry{border:1px solid var(--line);border-radius:15px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.entry-name{font-weight:750}.entry-date{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}.entry-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.price{font-weight:850;white-space:nowrap}.empty{padding:24px 10px;text-align:center;color:var(--muted);background:#fff8fc;border-radius:14px}.total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #e8cbdc;padding-top:14px;margin-top:14px}.total strong{font-size:24px;color:var(--purple)}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:13px}.home-note{color:var(--muted);font-size:14px;line-height:1.6}
+.main-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid #f0d9e6;box-shadow:0 -5px 20px #53213b0c}.main-nav button{padding:7px 3px 5px;min-height:61px;background:transparent;color:#55445b;border-radius:15px;font-size:13px;line-height:1.35}.main-nav button .nav-icon{font-size:23px;display:block}.main-nav button.active{background:#ffe1ef;color:#d92c83}.main-nav button.active:after{content:"";display:block;height:4px;background:var(--pink);border-radius:5px;margin:5px auto -9px;width:70%}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.menu-grid button{min-height:76px;text-align:left;background:#fff3f9;color:#8f2861;border:1px solid var(--line)}
+@media(max-width:520px){.wrap{padding:0 13px}.home-hero{padding:19px}.hero-count{font-size:43px}.home-grid{gap:9px}.income-card{padding:15px 9px}.income-card .label{font-size:14px}.month-summary{gap:7px}.mini{padding:10px 8px}.mini small{font-size:11px}.row .field{min-width:100%}.row .primary{width:100%}.entry{align-items:flex-start;flex-wrap:wrap}.entry-right{width:100%;justify-content:flex-end}.grand-total{font-size:16px;padding:13px}.stats{grid-template-columns:1fr 1fr}}
+@media(min-width:760px){.home-grid{gap:16px}.income-card{padding:22px}.home-hero{padding:28px 30px}}
+@media print{body{background:white;padding:0}.no-print,header p,footer,.main-nav{display:none!important}.card,.income-card{box-shadow:none;break-inside:avoid}}
+/* V9 report layouts only: the V8 home, header and navigation styles above stay unchanged. */
+.report-card{min-width:0;padding:18px}
+.report-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.report-heading h2{margin:0 0 4px;line-height:1.35}
+.report-period{color:#9b2866;font-size:16px;font-weight:700;margin:0;overflow-wrap:anywhere}
+.report-picker{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px}
+.report-picker .field{flex:1 1 135px;min-width:0;max-width:260px}
+.report-picker input{min-width:0;max-width:100%;display:block}
+.report-picker .tools{align-items:center}
+.report-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0 18px}
+.report-stat{min-width:0;background:#fff8fc;border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center}
+.report-stat small{display:block;color:#776176;font-size:13px;font-weight:650;line-height:1.35}
+.report-stat strong{display:block;font-size:clamp(17px,3vw,23px);margin-top:6px;line-height:1.2;font-weight:850;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.report-stat .round-color{color:#c52d7e}
+.report-stat .report-total{color:var(--purple)}
+.report-table-scroll{width:100%;max-width:100%;overflow-x:auto;border:1px solid #e8d4e1;border-radius:13px;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.report-table-scroll:focus-visible{outline:3px solid #d583b3;outline-offset:3px}
+.report-table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.4}
+.report-table th,.report-table td{padding:10px 9px;border-right:1px solid #f0dce8;border-bottom:1px solid #f0dce8;text-align:right;vertical-align:middle;overflow-wrap:anywhere}
+.report-table th:last-child,.report-table td:last-child{border-right:0}
+.report-table tfoot tr:last-child td{border-bottom:0}
+.report-table th{background:#fce6f1;color:#7c2856;font-weight:800;white-space:nowrap}
+.report-table tbody tr:nth-child(even) td{background:#fff8fc}
+.report-table tbody td{background:white}
+.report-table td.report-name,.report-table th.report-name{text-align:left}
+.report-table td.report-round,.report-table th.report-round,.report-table .report-time,.report-table .report-action{text-align:center}
+.report-table td.report-name{min-width:130px;max-width:230px;white-space:pre-wrap}
+.report-category{display:block;color:#80667c;font-size:12px;font-weight:600;margin-top:3px;white-space:normal}
+.report-table .report-total{color:var(--purple);font-weight:850}
+.report-table .empty-row{text-align:center;color:#806f80;padding:22px 10px;background:#fff8fc}
+.report-table tfoot td{background:#ffe4f1;color:#612c57;font-weight:800}
+.report-table tfoot .summary-label{text-align:left}
+.report-table .report-actions{display:flex;gap:5px;justify-content:center;align-items:center}
+.report-table .report-actions button{min-height:44px;min-width:47px;padding:8px 9px;font-size:13px;white-space:nowrap}
+.daily-report-table{min-width:660px}
+.daily-report-table th.report-round,.daily-report-table td.report-round{position:sticky;left:0;z-index:1;min-width:45px;box-shadow:1px 0 0 #eed7e5}
+.month-report-table{table-layout:fixed;min-width:0}
+.month-report-table th:first-child,.month-report-table td:first-child{text-align:left;width:24%}
+.month-report-table th:nth-child(2),.month-report-table td:nth-child(2){text-align:center;width:15%}
+.month-report-table th:nth-child(3){width:22%}
+.month-report-table th:nth-child(4){width:17%}
+.month-report-table th:nth-child(5){width:22%}
+.report-day-link{min-height:44px;width:100%;padding:7px 4px;background:#ffe9f4;color:#b42370;font-size:inherit;font-weight:750;line-height:1.25;border-radius:9px;text-align:center;overflow-wrap:anywhere}
+.report-scroll-hint{display:none;color:#80667c;font-size:12px;margin:0 0 8px}
+#storageWarning{background:#fff4de;color:#714000;border:1px solid #efd3ab;padding:11px;border-radius:12px;margin:0 0 12px;font-size:14px}
+#storageWarning[hidden],#cancelEdit[hidden]{display:none!important}
+@media(max-width:750px){
+ .report-card{padding:12px}.report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-scroll-hint{display:block}
+}
+@media(max-width:520px){
+ .report-card .report-table{font-size:13px}
+ .report-card .report-table th,.report-card .report-table td{padding:9px 6px}
+ .month-report-table th{white-space:normal}
+ .month-report-table th,.month-report-table td{padding:8px 3px!important;font-size:clamp(11px,3.2vw,13px)}
+ .report-period{font-size:15px}
+ .report-picker .field{max-width:none}
+ .report-stat strong{font-size:20px}
+}
+@media print{
+ .report-table-scroll{overflow:visible;border-radius:0}
+ .daily-report-table,.month-report-table{min-width:0}
+ .report-table th,.report-table td{font-size:11px;padding:5px;position:static!important}
+ .report-table .report-actions,.report-scroll-hint{display:none!important}
+ .report-card{padding:0}
+ .report-day-link{min-height:0;background:transparent;color:inherit;padding:0}
+}
+/* V9.1: daily table fullscreen only; all original colors and layouts remain unchanged. */
+#dailyFullscreenOpen{min-height:44px;padding:8px 11px;font-size:13px;white-space:nowrap}
+#dailyFullscreenToolbar[hidden],#dailyRotateHint[hidden]{display:none!important}
+body.daily-table-open{overflow:hidden}
+#dailyTableView.is-expanded{
+ position:fixed;inset:0;z-index:1000;width:100%;height:100%;height:100dvh;min-height:0;
+ background:var(--white);display:flex;flex-direction:column;gap:8px;overflow:hidden;
+ padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+ box-sizing:border-box;
+}
+#dailyTableView.is-expanded:fullscreen{width:100%;height:100%}
+#dailyFullscreenToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;flex-wrap:wrap}
+#dailyFullscreenToolbar h2{font-size:16px;line-height:1.3;margin:0 0 2px}
+#dailyFullscreenDate{font-size:13px}
+#dailyFullscreenClose{min-height:44px;padding:8px 11px;font-size:13px;white-space:nowrap}
+#dailyRotateHint{color:var(--muted);font-size:12px;line-height:1.4;margin:0}
+#dailyTableView.is-expanded .report-scroll-hint{display:none}
+#dailyTableView.is-expanded .report-table-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+#dailyTableView.is-expanded .daily-report-table thead th{position:sticky;top:0;z-index:2}
+#dailyTableView.is-expanded .daily-report-table thead th.report-round{z-index:3}
+@media(orientation:landscape){#dailyRotateHint{display:none!important}}
+@media(orientation:landscape) and (max-width:539px){#dailyTableView.is-expanded .report-scroll-hint{display:block;margin:0;flex:0 0 auto}}
+@media(min-width:540px){
+ #dailyTableView.is-expanded .daily-report-table{table-layout:fixed;min-width:0;width:100%;font-size:clamp(12px,1.8vw,15px)}
+ #dailyTableView.is-expanded .daily-report-table th,
+ #dailyTableView.is-expanded .daily-report-table td{padding:8px 4px;white-space:normal;overflow-wrap:anywhere}
+ #dailyTableView.is-expanded .daily-report-table th.report-round,
+ #dailyTableView.is-expanded .daily-report-table td.report-round{min-width:0}
+ #dailyTableView.is-expanded .daily-report-table td.report-name{min-width:0;max-width:none;white-space:pre-wrap}
+ #dailyTableView.is-expanded .daily-report-table th:nth-child(1){width:7%}
+ #dailyTableView.is-expanded .daily-report-table th:nth-child(2){width:24%}
+ #dailyTableView.is-expanded .daily-report-table th:nth-child(3){width:12%}
+ #dailyTableView.is-expanded .daily-report-table th:nth-child(4){width:13%}
+ #dailyTableView.is-expanded .daily-report-table th:nth-child(5){width:10%}
+ #dailyTableView.is-expanded .daily-report-table th:nth-child(6){width:13%}
+ #dailyTableView.is-expanded .daily-report-table th:nth-child(7){width:21%}
+ #dailyTableView.is-expanded .report-actions{gap:4px;flex-wrap:wrap}
+ #dailyTableView.is-expanded .report-actions button{min-width:44px;min-height:44px;padding:7px 5px;font-size:12px}
+}
+@media print{
+ body.daily-table-open{overflow:visible}
+ #dailyTableView.is-expanded{position:static;width:auto;height:auto;overflow:visible;display:block;padding:0}
+ #dailyTableView.is-expanded .report-table-scroll{overflow:visible}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand-icon">✿</div><div><h1>บันทึกรายได้ร้านนวด</h1><p>จัดการรายได้อย่างง่ายดาย</p></div></div></header>
+<main class="wrap">
+<div id="storageWarning" role="alert" hidden>ไม่สามารถอ่านข้อมูลเดิมได้ ระบบจะไม่เขียนทับข้อมูล กรุณาเก็บไฟล์สำรองเดิมไว้</div>
+<nav class="main-nav no-print" aria-label="เมนูหลัก">
+    <button type="button" class="active" data-page="home"><span class="nav-icon">⌂</span>หน้าหลัก</button>
+    <button type="button" data-page="daily"><span class="nav-icon">▦</span>รายวัน</button>
+    <button type="button" data-page="monthly"><span class="nav-icon">▥</span>รายเดือน</button>
+    <button type="button" data-page="more"><span class="nav-icon">☷</span>เมนูอื่น ๆ</button>
+  </nav>
+
+  <div class="page active" id="page-home">
+    <section class="home-hero"><div class="hero-label">▦　จำนวนรายการวันนี้</div><div class="hero-count" id="todayCount">0 รายการ</div></section>
+    <section class="home-grid">
+      <div class="income-card"><div class="label">💰 รายได้วันนี้ (ค่าบริการ)</div><div class="amount service-color" id="todayService">฿0</div></div>
+      <div class="income-card"><div class="label">🫙 ทิปวันนี้</div><div class="amount tip-color" id="todayTip">฿0</div></div>
+    </section>
+    <section class="grand-total"><span>⭐ รวมวันนี้ (ค่าบริการ + ทิป)</span><strong id="todayTotal">฿0</strong></section>
+    <div class="section-heading">▥　สรุปรายได้ (เดือนนี้)</div>
+    <section class="month-summary">
+      <div class="mini"><small>💰 ค่าบริการรวม</small><strong id="homeMonthService">฿0</strong></div>
+      <div class="mini"><small>🫙 ทิปทั้งหมด</small><strong id="homeMonthTip">฿0</strong></div>
+      <div class="mini"><small>🏆 รายได้รวม</small><strong id="homeMonthTotal">฿0</strong></div>
+    </section>
+  </div>
+  <div class="page" id="page-entry">
+    <h2 class="page-title">➕ บันทึกรายการนวด</h2>
+  <section class="card no-print">
+    <h2>➕ เพิ่มรายการนวด</h2>
+    <form id="entryForm">
+      <input type="hidden" id="editingId" value="">
+      <div class="row">
+        <div class="field"><label for="massageName">นวดอะไร / รายละเอียด</label><input id="massageName" placeholder="เช่น นวดไทย 1 ชั่วโมง" maxlength="70" required></div>
+        <div class="field" style="max-width:160px"><label for="massagePrice">ค่าบริการ (บาท)</label><input id="massagePrice" type="number" min="0" step="any" inputmode="decimal" placeholder="เช่น 300" required></div>
+        <div class="field" style="max-width:150px"><label for="massageTip">ทิป (บาท) ไม่บังคับ</label><input id="massageTip" type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="0"></div>
+        <div class="field" style="max-width:190px"><label for="entryDate">วันที่รับเงิน</label><input id="entryDate" type="date" required></div>
+        <button class="primary" type="submit">เพิ่มรายการ</button>
+        <button class="secondary" type="button" id="cancelEdit" hidden>ยกเลิกการแก้ไข</button>
+      </div>
+    </form>
+  </section>
+
+  </div>
+
+  <div class="page" id="page-daily">
+    <section class="card report-card">
+      <div class="report-heading">
+        <div><h2>📋 ตารางนับรอบรายวัน</h2><p class="report-period" id="dailyPeriod"></p></div>
+        <button type="button" class="secondary no-print" id="dailyFullscreenOpen" aria-controls="dailyTableView" aria-expanded="false">⛶ ดูตารางเต็มจอ</button>
+      </div>
+      <div class="report-picker no-print">
+        <div class="field"><label for="viewDate">เลือกวันที่</label><input id="viewDate" type="date"></div>
+      </div>
+      <div class="report-summary">
+        <div class="report-stat"><small>จำนวนรอบ</small><strong class="round-color" id="selectedCount">0 รอบ</strong></div>
+        <div class="report-stat"><small>ค่าบริการ</small><strong class="service-color" id="selectedService">฿0</strong></div>
+        <div class="report-stat"><small>ทิป</small><strong class="tip-color" id="selectedTip">฿0</strong></div>
+        <div class="report-stat"><small>รวมทั้งหมด</small><strong class="report-total" id="selectedTotal">฿0</strong></div>
+      </div>
+      <div id="dailyTableView">
+        <div id="dailyFullscreenToolbar" class="no-print" hidden>
+          <div><h2 id="dailyFullscreenTitle">📋 ตารางนับรอบรายวัน</h2><p class="report-period" id="dailyFullscreenDate"></p></div>
+          <button type="button" class="secondary" id="dailyFullscreenClose">↩ กลับหน้าปกติ</button>
+        </div>
+        <p id="dailyRotateHint" class="no-print" hidden role="status">หากหน้าจอยังเป็นแนวตั้ง ให้เปิดหมุนหน้าจออัตโนมัติแล้วหมุนโทรศัพท์เป็นแนวนอน</p>
+      <p class="report-scroll-hint no-print">เลื่อนตารางซ้าย–ขวาเพื่อดูรายละเอียดและปุ่มแก้ไข/ลบ</p>
+      <div class="report-table-scroll" id="dailyTableScroll" role="region" aria-label="ตารางรายการนวดประจำวัน" tabindex="0">
+        <table class="report-table daily-report-table" aria-label="ตารางนับรอบรายวัน">
+          <thead><tr><th scope="col" class="report-round">รอบ</th><th scope="col" class="report-name">รายการนวด</th><th scope="col" class="report-time">เวลา</th><th scope="col">ค่าบริการ</th><th scope="col">ทิป</th><th scope="col">รวม</th><th scope="col" class="report-action no-print">จัดการ</th></tr></thead>
+          <tbody id="dailyList"></tbody>
+          <tfoot><tr><td colspan="3" class="summary-label" id="dailyFooterCount">ทั้งหมด 0 รอบ</td><td id="dailyFooterService">฿0</td><td id="dailyFooterTip">฿0</td><td class="report-total" id="dailyFooterTotal">฿0</td><td class="no-print"></td></tr></tfoot>
+        </table>
+      </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="page" id="page-monthly">
+    <section class="card report-card">
+      <div class="report-heading"><div><h2>📊 สรุปรายได้รายเดือน</h2><p class="report-period" id="monthlyPeriod"></p></div></div>
+      <div class="report-picker no-print">
+        <div class="field"><label for="monthPick">เลือกเดือน</label><input id="monthPick" type="month"></div>
+        <div class="tools"><button class="secondary" id="exportBtn" type="button">ส่งออก CSV</button><button class="secondary" id="printBtn" type="button">พิมพ์สรุป</button></div>
+      </div>
+      <div class="report-summary">
+        <div class="report-stat"><small>จำนวนรอบ</small><strong class="round-color" id="monthCount">0 รอบ</strong></div>
+        <div class="report-stat"><small>ค่าบริการรวม</small><strong class="service-color" id="monthService">฿0</strong></div>
+        <div class="report-stat"><small>ทิปรวม</small><strong class="tip-color" id="monthTip">฿0</strong></div>
+        <div class="report-stat"><small>รวมทั้งเดือน</small><strong class="report-total" id="monthTotal">฿0</strong></div>
+      </div>
+      <div class="report-table-scroll" role="region" aria-label="ตารางรายได้แยกตามวัน" tabindex="0">
+        <table class="report-table month-report-table" aria-label="ตารางสรุปรายเดือน">
+          <thead><tr><th scope="col">วันที่</th><th scope="col">จำนวนรอบ</th><th scope="col">ค่าบริการ</th><th scope="col">ทิป</th><th scope="col">รวม</th></tr></thead>
+          <tbody id="monthDays"></tbody>
+          <tfoot><tr><td class="summary-label">รวม</td><td id="monthFooterCount">0</td><td id="monthFooterService">฿0</td><td id="monthFooterTip">฿0</td><td class="report-total" id="monthFooterTotal">฿0</td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="page" id="page-backup">
+  <section class="card" id="backupPanel">
+    <h2>💾 สำรองและกู้คืนข้อมูล</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:-5px">บันทึกข้อมูลทั้งหมดเป็นไฟล์ JSON เพื่อเก็บไว้หรือย้ายไปมือถือเครื่องใหม่</p>
+    <div class="tools no-print">
+      <button class="primary" id="backupBtn" type="button">ดาวน์โหลดไฟล์สำรองข้อมูล</button>
+      <button class="secondary" id="restoreBtn" type="button">กู้คืนจากไฟล์</button>
+      <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p style="font-size:12px;color:var(--muted)">การกู้คืนจะแทนที่ข้อมูลในเครื่องนี้ด้วยข้อมูลในไฟล์ที่เลือก ควรสำรองข้อมูลปัจจุบันก่อน</p>
+  </section>
+  </div>
+  <div class="page" id="page-more">
+    <h2 class="page-title">☷ เมนูอื่น ๆ</h2>
+    <section class="card"><div class="menu-grid">
+      <button type="button" onclick="startEntry()">➕<br>บันทึกรายการนวด</button>
+      <button type="button" onclick="showPage('backup')">💾<br>สำรองข้อมูล</button>
+      <button type="button" onclick="showPage('backup');$('restoreFile').click()">📥<br>กู้คืนข้อมูล</button>
+    </div></section>
+  </div>
+  <footer>ข้อมูลบันทึกอยู่ในเบราว์เซอร์ของอุปกรณ์นี้ · ควรสำรองข้อมูลเป็นระยะ</footer>
+</main>
+<script>
+const KEY='massageIncomeTracker_v1';
+// Exactly the V8 precedence: use the actual V8 key; use the spaced key only if it is the sole existing dataset.
+const SPACE_KEY='massageIncomeTracker v1';
+function chooseStorageKey(){
+ try{return localStorage.getItem(KEY)===null&&localStorage.getItem(SPACE_KEY)!==null?SPACE_KEY:KEY}catch(e){return KEY}
+}
+const STORAGE_KEY=chooseStorageKey();
+let storageReadable=true,loadedRaw=null,editingRecord=null;
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const monthNow=()=>today().slice(0,7);
+function load(){
+ storageReadable=true;
+ try{
+  loadedRaw=localStorage.getItem(STORAGE_KEY);
+  const data=JSON.parse(loadedRaw??'[]');
+  if(!Array.isArray(data)||!data.every(x=>x&&typeof x==='object'&&typeof x.name==='string'&&typeof x.date==='string'&&Number.isFinite(Number(x.price??0))&&Number.isFinite(Number(x.tip??0))))throw Error('Unreadable records');
+  return data;
+ }catch(e){storageReadable=false;console.error('อ่านข้อมูลเดิมไม่สำเร็จ',e);return []}
+}
+let entries=load();
+function updateStorageWarning(){$('storageWarning').hidden=storageReadable}
+function save(next){
+ if(!storageReadable){alert('ไม่สามารถบันทึกได้ เนื่องจากข้อมูลเดิมอ่านไม่ได้ ระบบจะไม่เขียนทับหรือรีเซ็ตข้อมูล');return false}
+ try{
+  // If another tab has saved since we loaded, do not overwrite its changes.
+  if(localStorage.getItem(STORAGE_KEY)!==loadedRaw){
+   const wasEditing=!!editingRecord;entries=load();updateStorageWarning();
+   if(wasEditing){clearForm();showPage('daily')}else render();
+   alert('ข้อมูลเปลี่ยนแปลงในอีกหน้าต่าง กรุณาตรวจสอบรายการแล้วลองใหม่');return false;
+  }
+  const raw=JSON.stringify(next);
+  localStorage.setItem(STORAGE_KEY,raw);
+  loadedRaw=raw;entries=next;return true;
+ }catch(e){alert('บันทึกข้อมูลไม่สำเร็จ ข้อมูลเดิมไม่ได้ถูกลบ กรุณาตรวจสอบพื้นที่จัดเก็บของเบราว์เซอร์');return false}
+}
+function money(n){return new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB',maximumFractionDigits:2}).format(n)}
+function serviceSum(items){return items.reduce((s,x)=>s+Number(x.price||0),0)}
+function tipSum(items){return items.reduce((s,x)=>s+Number(x.tip||0),0)}
+function totalSum(items){return serviceSum(items)+tipSum(items)}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// Parse only for display. Never change or replace the original stored name.
+const thaiOnes=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+const thaiNumbers=new Map(thaiOnes.map((word,i)=>[word,i]));
+thaiNumbers.set('เอ็ด',1);thaiNumbers.set('ยี่',2);
+for(let i=10;i<100;i++){
+ const tens=Math.floor(i/10),ones=i%10;
+ const word=(tens===1?'สิบ':tens===2?'ยี่สิบ':thaiOnes[tens]+'สิบ')+(ones===0?'':ones===1?'เอ็ด':thaiOnes[ones]);
+ thaiNumbers.set(word,i);
+}
+const durationNumber='(?:[0-9]+(?:[.][0-9]+)?|'+[...thaiNumbers.keys()].sort((a,b)=>b.length-a.length).join('|')+')';
+function parseDuration(raw){
+ const text=String(raw??'').toLowerCase().replace(/[๐-๙]/g,d=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d))).replace(/\s+/g,' ').trim();
+ const hour='(?:ชั่วโมง|ชม\\.?)',minute='(?:นาที|นท\\.?)';
+ const rx=new RegExp('('+durationNumber+')\\s*('+hour+'|'+minute+')(\\s*ครึ่ง)?|(?:(ครึ่ง)\\s*('+hour+')|('+hour+')\\s*(ครึ่ง))','g');
+ const matches=[...text.matchAll(rx)];
+ if(!matches.length||matches.length>2)return 'ไม่ระบุ';
+ let hours=0,minutes=0,gotHours=false,gotMinutes=false;
+ let end=0;
+ for(const match of matches){
+  if(end&& !/^\s*(?:กับ|และ)?\s*$/.test(text.slice(end,match.index)))return 'ไม่ระบุ';
+  end=match.index+match[0].length;
+  if(match[1]){
+   const n=thaiNumbers.has(match[1])?thaiNumbers.get(match[1]):Number(match[1]);
+   if(!Number.isFinite(n)||n<0)return 'ไม่ระบุ';
+   if(/^(ชั่วโมง|ชม)/.test(match[2])){
+    if(gotHours||gotMinutes)return 'ไม่ระบุ';gotHours=true;hours=n+(match[3]?0.5:0);
+   }else{
+    if(gotMinutes||match[3]||(gotHours&&hours%1!==0))return 'ไม่ระบุ';gotMinutes=true;minutes=n;
+   }
+  }else{
+   if(gotHours||gotMinutes)return 'ไม่ระบุ';gotHours=true;hours=match[4]?0.5:1.5;
+  }
+ }
+ const total=hours*60+minutes;
+ if(!Number.isFinite(total)||total<=0||total>Number.MAX_SAFE_INTEGER)return 'ไม่ระบุ';
+ // Preserve explicit minute-only durations (e.g. 90 นาที) and format half-hours naturally.
+ if(!gotHours)return `${Number(minutes.toFixed(2))} นาที`;
+ const rounded=Math.round(total*100)/100,h=Math.floor(rounded/60),m=Number((rounded%60).toFixed(2));
+ return [h?`${h} ชม.`:'',m?`${m} นาที`:''].filter(Boolean).join(' ')||'ไม่ระบุ';
+}
+function classifyMassage(raw){
+ const text=String(raw??'').toLowerCase();
+ const types=[
+  ['ฟุต / นวดเท้า',/ฟุต|ฟูต|ฟุท|นวด\s*เท้า|เท้า|\bfoot\b/],
+  ['นวดไทย',/นวด\s*ไทย|ไทย|\bthai\b/],
+  ['ออย / นวดน้ำมัน',/ออย(?:ล์)?|น้ำมัน|\boil\b/],
+  ['คอ บ่า ไหล่',/คอ\s*บ่า\s*ไหล่|บ่า\s*ไหล่|นวด\s*คอ|นวด\s*บ่า|นวด\s*ไหล่/],
+  ['นวดกดจุด',/กด\s*จุด/],['นวดประคบ',/ประคบ/],
+  ['นวดอโรม่า',/อะ?โรมา|อโรมา|อโรม่า|\baroma\b/],
+  ['นวดสปอร์ต',/สปอร์ต|\bsport\b/]
+ ];
+ return {type:types.filter(([,pattern])=>pattern.test(text)).map(([label])=>label).join(' · '),duration:parseDuration(raw)};
+}
+const dayFormat=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'long',year:'numeric'});
+const dayShortFormat=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short'});
+const monthFormat=new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric'});
+function formatDate(value,formatter){
+ const parsed=new Date(value+'T12:00:00');
+ return Number.isFinite(parsed.getTime())?formatter.format(parsed):value;
+}
+function tableElement(tag,cls,value){
+ const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;
+}
+function tableButton(label,cls,action,accessibleLabel){
+ const button=tableElement('button',cls,label);button.type='button';button.addEventListener('click',action);
+ if(accessibleLabel)button.setAttribute('aria-label',accessibleLabel);
+ return button;
+}
+function tableEmpty(body,columns,message){
+ const tr=tableElement('tr'),td=tableElement('td','empty-row',message);td.colSpan=columns;tr.append(td);body.append(tr);
+}
+function setMoney(id,num){$(id).textContent=money(num)}
+function displayReportMoney(n){return money(n)}
+function tipCell(n){return n===0?'–':displayReportMoney(n)}
+function dailyReport(date,items){
+ $('dailyPeriod').textContent=formatDate(date,dayFormat);
+ $('selectedCount').textContent=`${items.length} รอบ`;
+ setMoney('selectedService',serviceSum(items));setMoney('selectedTip',tipSum(items));setMoney('selectedTotal',totalSum(items));
+ $('dailyFooterCount').textContent=`ทั้งหมด ${items.length} รอบ`;
+ setMoney('dailyFooterService',serviceSum(items));setMoney('dailyFooterTip',tipSum(items));setMoney('dailyFooterTotal',totalSum(items));
+ const body=$('dailyList');body.replaceChildren();
+ if(!items.length){tableEmpty(body,7,'ไม่มีรายการในวันนี้');return}
+ items.forEach((item,index)=>{
+  const parsed=classifyMassage(item.name),price=Number(item.price||0),tip=Number(item.tip||0);
+  const row=tableElement('tr');
+  const name=tableElement('td','report-name',item.name);
+  if(parsed.type)name.append(tableElement('span','report-category','ประเภท: '+parsed.type));
+  const actions=tableElement('td','report-action no-print'),group=tableElement('div','report-actions');
+  group.append(tableButton('แก้ไข','edit-btn',()=>editEntry(item),`แก้ไขรอบ ${index+1}`),
+               tableButton('ลบ','danger',()=>removeEntry(item),`ลบรอบ ${index+1}`));
+  actions.append(group);
+  row.append(tableElement('td','report-round',index+1),name,tableElement('td','report-time',parsed.duration),
+    tableElement('td','service-color',displayReportMoney(price)),tableElement('td','tip-color',tipCell(tip)),
+    tableElement('td','report-total',displayReportMoney(price+tip)),actions);
+  body.append(row);
+ });
+}
+function monthlyReport(month,items){
+ $('monthlyPeriod').textContent=formatDate(month+'-01',monthFormat);
+ $('monthCount').textContent=`${items.length} รอบ`;
+ setMoney('monthService',serviceSum(items));setMoney('monthTip',tipSum(items));setMoney('monthTotal',totalSum(items));
+ $('monthFooterCount').textContent=items.length;
+ setMoney('monthFooterService',serviceSum(items));setMoney('monthFooterTip',tipSum(items));setMoney('monthFooterTotal',totalSum(items));
+ const byDay=new Map();
+ items.forEach(item=>{
+  if(!byDay.has(item.date))byDay.set(item.date,{count:0,service:0,tip:0});
+  const day=byDay.get(item.date);day.count++;day.service+=Number(item.price||0);day.tip+=Number(item.tip||0);
+ });
+ const body=$('monthDays');body.replaceChildren();
+ const days=[...byDay].sort(([a],[b])=>a.localeCompare(b));
+ if(!days.length){tableEmpty(body,5,'ยังไม่มีรายได้ในเดือนนี้');return}
+ days.forEach(([date,day])=>{
+  const row=tableElement('tr'),dayCell=tableElement('td');
+  dayCell.append(tableButton(formatDate(date,dayShortFormat),'report-day-link',()=>openDay(date),'เปิดรายการวันที่ '+formatDate(date,dayFormat)));
+  row.append(dayCell,tableElement('td','report-round',day.count),tableElement('td','service-color',displayReportMoney(day.service)),
+    tableElement('td','tip-color',tipCell(day.tip)),tableElement('td','report-total',displayReportMoney(day.service+day.tip)));
+  body.append(row);
+ });
+}
+
+function render(){
+ const todayItems=entries.filter(x=>x.date===today());
+ $('todayCount').textContent=`${todayItems.length} รายการ`;
+ $('todayService').textContent=money(serviceSum(todayItems));
+ $('todayTip').textContent=money(tipSum(todayItems));
+ $('todayTotal').textContent=money(totalSum(todayItems));
+ const homeMonth=entries.filter(x=>x.date.startsWith(monthNow()));
+ $('homeMonthService').textContent=money(serviceSum(homeMonth));
+ $('homeMonthTip').textContent=money(tipSum(homeMonth));
+ $('homeMonthTotal').textContent=money(totalSum(homeMonth));
+ const date=$('viewDate').value||today();
+ const items=entries.filter(x=>x.date===date).sort((a,b)=>(Number(a.created)||0)-(Number(b.created)||0));
+ dailyReport(date,items);
+ const m=$('monthPick').value||monthNow();
+ const mi=entries.filter(x=>x.date.startsWith(m));
+ monthlyReport(m,mi);
+}
+// V9.1: expand the same daily table. No additional records, data migration or storage writes.
+let dailyFullscreenOpen=false;
+let dailyFullscreenSession=0;
+let dailyNativeFullscreen=false;
+let dailyOrientationRequested=false;
+let dailyScrollBefore={left:0,top:0};
+function unlockDailyOrientation(){
+ if(!dailyOrientationRequested)return;
+ dailyOrientationRequested=false;
+ try{if(typeof screen.orientation?.unlock==='function')screen.orientation.unlock()}catch(e){}
+}
+function exitNativeDailyFullscreen(){
+ if(document.fullscreenElement!==$('dailyTableView')||typeof document.exitFullscreen!=='function')return;
+ try{Promise.resolve(document.exitFullscreen()).catch(()=>{})}catch(e){}
+}
+function closeDailyFullscreen(restoreFocus=true){
+ if(!dailyFullscreenOpen)return;
+ dailyFullscreenOpen=false;dailyFullscreenSession++;dailyNativeFullscreen=false;
+ const view=$('dailyTableView'),scroll=$('dailyTableScroll');
+ view.classList.toggle('is-expanded',false);
+ view.removeAttribute('role');view.removeAttribute('aria-modal');view.removeAttribute('aria-labelledby');
+ document.body.classList.toggle('daily-table-open',false);
+ $('dailyFullscreenToolbar').hidden=true;$('dailyRotateHint').hidden=true;
+ $('dailyFullscreenOpen').setAttribute('aria-expanded','false');
+ unlockDailyOrientation();
+ exitNativeDailyFullscreen();
+ scroll.scrollLeft=dailyScrollBefore.left;scroll.scrollTop=dailyScrollBefore.top;
+ if(restoreFocus)$('dailyFullscreenOpen').focus({preventScroll:true});
+}
+async function openDailyFullscreen(){
+ if(dailyFullscreenOpen||!$('page-daily').classList.contains('active'))return;
+ const session=++dailyFullscreenSession,view=$('dailyTableView'),scroll=$('dailyTableScroll');
+ dailyFullscreenOpen=true;dailyNativeFullscreen=false;
+ dailyScrollBefore={left:scroll.scrollLeft||0,top:scroll.scrollTop||0};
+ $('dailyFullscreenDate').textContent=$('dailyPeriod').textContent;
+ $('dailyFullscreenToolbar').hidden=false;$('dailyRotateHint').hidden=false;
+ $('dailyFullscreenOpen').setAttribute('aria-expanded','true');
+ view.setAttribute('role','dialog');view.setAttribute('aria-modal','true');view.setAttribute('aria-labelledby','dailyFullscreenTitle');
+ document.body.classList.toggle('daily-table-open',true);view.classList.toggle('is-expanded',true);
+ scroll.scrollLeft=0;scroll.scrollTop=0;
+ // Fullscreen must be requested within the button's click gesture. The overlay is
+ // also usable in installed PWAs and on browsers without the Fullscreen API.
+ try{
+  if(typeof view.requestFullscreen==='function'&&!document.fullscreenElement)await view.requestFullscreen();
+ }catch(e){}
+ if(!dailyFullscreenOpen||session!==dailyFullscreenSession){
+  if(!dailyFullscreenOpen)exitNativeDailyFullscreen();
+  return;
+ }
+ dailyNativeFullscreen=document.fullscreenElement===view;
+ $('dailyFullscreenClose').focus({preventScroll:true});
+ // Android/Chromium may allow orientation locking in fullscreen or installed mode.
+ // Where denied or unavailable, the portrait hint invites the user to rotate manually.
+ try{
+  if(typeof screen.orientation?.lock==='function'){
+   dailyOrientationRequested=true;
+   await screen.orientation.lock('landscape');
+   if(!dailyFullscreenOpen){try{screen.orientation.unlock()}catch(e){}}
+  }
+ }catch(e){}
+}
+$('dailyFullscreenOpen').addEventListener('click',openDailyFullscreen);
+$('dailyFullscreenClose').addEventListener('click',()=>closeDailyFullscreen());
+document.addEventListener('fullscreenchange',()=>{
+ if(document.fullscreenElement===$('dailyTableView')){
+  if(dailyFullscreenOpen)dailyNativeFullscreen=true;
+  else exitNativeDailyFullscreen();
+ }else if(dailyNativeFullscreen&&dailyFullscreenOpen)closeDailyFullscreen();
+});
+document.addEventListener('keydown',event=>{
+ if(dailyFullscreenOpen&&event.key==='Escape'){event.preventDefault();closeDailyFullscreen()}
+ // Keep keyboard focus inside the fullscreen dialog (also works in fallback mode).
+ if(dailyFullscreenOpen&&event.key==='Tab'){
+  const view=$('dailyTableView');
+  const focusable=[...view.querySelectorAll('button:not([hidden]),[tabindex="0"]')];
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(!view.contains(document.activeElement)){event.preventDefault();(event.shiftKey?last:first)?.focus()}
+  else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
+ }
+});
+
+function openDay(date){$('viewDate').value=date;render();showPage('daily');window.scrollTo({top:0,behavior:'smooth'});}
+const pageNames=['home','entry','daily','monthly','backup','more'];
+function showPage(name){
+ if(!pageNames.includes(name))return;
+ if(name!=='daily'&&dailyFullscreenOpen)closeDailyFullscreen(false);
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+ document.querySelectorAll('.main-nav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ if(name==='daily'&&!$('viewDate').value)$('viewDate').value=today();
+ if(name==='entry'&&!$('entryDate').value)$('entryDate').value=today();
+ render();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.main-nav [data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function resetEdit(){
+ editingRecord=null;$('editingId').value='';$('cancelEdit').hidden=true;
+ $('entryForm').querySelector('button[type="submit"]').textContent='เพิ่มรายการ';
+}
+function clearForm(date=today()){
+ resetEdit();$('massageName').value='';$('massagePrice').value='';$('massageTip').value='0';$('entryDate').value=date;
+}
+function startEntry(){
+ if(editingRecord)clearForm(today());showPage('entry');
+}
+function editEntry(x){
+ if(!entries.includes(x))return;
+ editingRecord=x;$('editingId').value=x.id??'';
+ $('massageName').value=x.name;$('massagePrice').value=Number(x.price||0);$('massageTip').value=Number(x.tip||0);$('entryDate').value=x.date;
+ $('entryForm').querySelector('button[type="submit"]').textContent='บันทึกการแก้ไข';$('cancelEdit').hidden=false;
+ showPage('entry');$('massageName').focus();
+}
+$('cancelEdit').addEventListener('click',()=>{
+ const date=editingRecord?.date||$('viewDate').value||today();clearForm();openDay(date);
+});
+function removeEntry(x){
+ if(!entries.includes(x))return;
+ if(confirm(`ลบรายการ "${x.name}" ราคา ${money(Number(x.price))} ใช่ไหม?`)){
+  if(save(entries.filter(e=>e!==x))){if(editingRecord===x)clearForm();render()}
+ }
+}
+$('entryForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('massageName').value,price=Number($('massagePrice').value),tip=Number($('massageTip').value||0),date=$('entryDate').value;
+ if(!name.trim()||!date||$('massagePrice').value===''||!Number.isFinite(price)||price<0||!Number.isFinite(tip)||tip<0){alert('กรุณากรอกชื่อรายการ ค่าบริการ ทิป และวันที่ให้ถูกต้อง (ทิปใส่ 0 ได้)');return}
+ let next;
+ if(editingRecord){
+  if(!entries.includes(editingRecord)){alert('ไม่พบรายการเดิม กรุณาเลือกแก้ไขใหม่');clearForm();showPage('daily');return}
+  next=entries.map(x=>x===editingRecord?{...x,name,price,tip,date}:x);
+ }else next=[...entries,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,price,tip,date,created:Date.now()}];
+ if(save(next)){clearForm(date);$('viewDate').value=date;showPage('daily')}
+});
+$('viewDate').addEventListener('change',()=>{if(!$('viewDate').value)$('viewDate').value=today();render()});
+$('monthPick').addEventListener('change',()=>{if(!$('monthPick').value)$('monthPick').value=monthNow();render()});
+$('exportBtn').addEventListener('click',()=>{
+ if(!storageReadable){alert('ไม่สามารถส่งออกข้อมูลเดิมที่อ่านไม่ได้');return}
+ const m=$('monthPick').value||monthNow(),rows=[['วันที่','รายการนวด','ค่าบริการ (บาท)','ทิป (บาท)','รวม (บาท)'],...entries.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.name,Number(x.price||0),Number(x.tip||0),Number(x.price||0)+Number(x.tip||0)])];
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`รายได้ร้านนวด-${m}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('backupBtn').addEventListener('click',()=>{
+ if(!storageReadable){alert('ข้อมูลเดิมอ่านไม่ได้ ระบบจะไม่สร้างไฟล์สำรองเปล่า');return}
+ const payload={app:'massage-income',version:1,exportedAt:new Date().toISOString(),entries};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=`สำรองรายได้ร้านนวด-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>10*1024*1024){alert('ไฟล์มีขนาดใหญ่เกิน 10 MB');return;}
+  const data=JSON.parse(await file.text());
+  const incoming=Array.isArray(data)?data:data?.entries;
+  const validDate=value=>{
+   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+   const [year,month,day]=value.split('-').map(Number);
+   const d=new Date(year,month-1,day);
+   return d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day;
+  };
+  const valid=Array.isArray(incoming)&&incoming.every(x=>{
+   if(!x||typeof x!=='object'||typeof x.name!=='string'||!x.name.trim()||!validDate(x.date))return false;
+   const price=Number(x.price),tip=Number(x.tip??0);
+   return Number.isFinite(price)&&price>=0&&Number.isFinite(tip)&&tip>=0;
+  });
+  if(!valid){alert('ไฟล์สำรองไม่ถูกต้อง: ต้องมีชื่อรายการ วันที่จริง และจำนวนเงินที่เป็นศูนย์หรือมากกว่า');return;}
+  if(!confirm(`พบ ${incoming.length} รายการ\nการกู้คืนจะแทนที่ข้อมูลปัจจุบันในเครื่องนี้\nต้องการดำเนินการหรือไม่?`))return;
+  const next=incoming.map(x=>({...x,id:typeof x.id==='string'&&x.id?x.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),price:Number(x.price),tip:Number(x.tip??0),created:Number.isFinite(Number(x.created))?Number(x.created):Date.now()}));
+  if(save(next)){clearForm();render();alert('กู้คืนข้อมูลเรียบร้อยแล้ว')}
+ }catch(err){alert('อ่านไฟล์ไม่สำเร็จ กรุณาเลือกไฟล์สำรอง JSON ที่ถูกต้อง')}
+ finally{e.target.value=''}
+});
+$('printBtn').addEventListener('click',()=>window.print());
+$('entryDate').value=today();$('viewDate').value=today();$('monthPick').value=monthNow();updateStorageWarning();render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).catch(err => console.log('SW:', err));
+  });
+}
+</script>
+</body>
+</html>
